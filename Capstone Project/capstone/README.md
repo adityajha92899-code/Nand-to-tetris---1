@@ -12,13 +12,6 @@
 - `Box.asm`, `Box.hack` — Interactive box program for `K = 62` and its assembled binary (Part C)
 - `Add.asm`, `Max.asm`, `Rect.asm`, `Pong.asm`, `DuplicateTest.asm` — Test programs for Part B
 
-## How to Run & Take Screenshots
-
-### Part A — Hardware Simulator Tests
-1. Open the Nand2Tetris **Hardware Simulator**.
-2. Load `CPU.hdl` and run the official `CPU.tst` script (from your Nand2Tetris `projects/5` folder), then take a screenshot.
-3. Load `Memory.hdl` and run the official `Memory.tst` script, then take a screenshot.
-4. Load `Computer.hdl` and run `ComputerAdd.tst`, `ComputerMax.tst`, and `ComputerRect.tst`, taking a screenshot of each passing result.
 
 ### Part B — Python Assembler
 Run the assembler from inside this `capstone/` folder:
