@@ -34,4 +34,4 @@ Running `DuplicateTest.asm` will print a duplicate-label warning for `(LOOP)`.
 2. Open the Nand2Tetris **CPU Emulator**.
 3. Load `Box.hack` (`File -> Load Program`).
 4. Set **Animate** to `No animation` and **Speed** to `Fast`, then click **Run**.
-5. Hold any key on your keyboard (or click the virtual keyboard) — a **48×20 black box** appears at row `62` on the left edge. Take a screenshot while the key is pressed and another after releasing the key.
+5. Hold any key on your keyboard (or click the virtual keyboard) — a **48×20 black box** appears at row `62` on the left edge. 
