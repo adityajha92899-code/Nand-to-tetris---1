@@ -1,0 +1,24 @@
+// Top-level Hack Computer architecture
+// Roll No: 2501010062 (K = 62)
+
+CHIP Computer {
+    IN reset;
+
+    PARTS:
+    ROM32K(address=nextPC, out=romInstr);
+    CPU(
+        inM=memOut,
+        instruction=romInstr,
+        reset=reset,
+        outM=cpuOut,
+        writeM=memWrite,
+        addressM=memAddr,
+        pc=nextPC
+    );
+    Memory(
+        in=cpuOut,
+        load=memWrite,
+        address=memAddr,
+        out=memOut
+    );
+}

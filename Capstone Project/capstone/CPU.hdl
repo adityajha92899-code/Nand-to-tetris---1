@@ -1,0 +1,65 @@
+// Hack Central Processing Unit (CPU)
+// Roll No: 2501010062 (K = 62)
+
+CHIP CPU {
+    IN  inM[16],         // M value input (M = contents of RAM[A])
+        instruction[16], // Instruction for execution
+        reset;           // Signals whether to re-start the current program
+
+    OUT outM[16],        // M value output
+        writeM,          // Write to M?
+        addressM[15],    // Address in data memory (of M)
+        pc[15];          // Address of next instruction
+
+    PARTS:
+    // Decode instruction type: 0 = A-instruction, 1 = C-instruction
+    Not(in=instruction[15], out=isAInstr);
+    Not(in=isAInstr, out=isCInstr);
+
+    // A-register loads on A-instruction or when C-instruction dest bit d1 (bit 5) is set
+    And(a=isCInstr, b=instruction[5], out=aluToA);
+    Or(a=isAInstr, b=aluToA, out=loadAReg);
+    Mux16(a=instruction, b=aluResult, sel=aluToA, out=aRegIn);
+    ARegister(in=aRegIn, load=loadAReg, out=aRegOut, out[0..14]=addressM);
+
+    // D-register loads when C-instruction dest bit d2 (bit 4) is set
+    And(a=isCInstr, b=instruction[4], out=loadDReg);
+    DRegister(in=aluResult, load=loadDReg, out=dRegOut);
+
+    // ALU y-input: A-register (a=0) or inM (a=1, bit 12)
+    Mux16(a=aRegOut, b=inM, sel=instruction[12], out=aluY);
+
+    // Execute ALU operation using C-instruction comp bits [11..6]
+    ALU(
+        x=dRegOut,
+        y=aluY,
+        zx=instruction[11],
+        nx=instruction[10],
+        zy=instruction[9],
+        ny=instruction[8],
+        f=instruction[7],
+        no=instruction[6],
+        out=aluResult,
+        out=outM,
+        zr=isZero,
+        ng=isNeg
+    );
+
+    // Write to M when C-instruction dest bit d3 (bit 3) is set
+    And(a=isCInstr, b=instruction[3], out=writeM);
+
+    // Evaluate jump conditions (only valid for C-instructions)
+    Or(a=isZero, b=isNeg, out=notPos);
+    Not(in=notPos, out=isPos);
+
+    And(a=instruction[0], b=isPos, out=jgt);
+    And(a=instruction[1], b=isZero, out=jeq);
+    And(a=instruction[2], b=isNeg, out=jlt);
+
+    Or(a=jgt, b=jeq, out=jge);
+    Or(a=jge, b=jlt, out=doJump);
+    And(a=isCInstr, b=doJump, out=pcLoad);
+
+    // Program Counter: reset > jump > increment
+    PC(in=aRegOut, load=pcLoad, inc=true, reset=reset, out[0..14]=pc);
+}
